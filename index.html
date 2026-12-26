@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline Studio · Quote builder</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#222d28;--muted:#606b65;--green:#174e40;--deep:#103c32;--sage:#e4eee6;--line:#dedfd8;--paper:#fbfaf6;--serif:Georgia,'Times New Roman',serif;--pad:clamp(16px,1.6vw,32px)}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:none;border:0;padding:0;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-weight:550;transition:background .15s,color .15s,border-color .15s}
+button:hover{color:var(--green);background:#edf2eb}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #92b59e;outline-offset:2px}
+input,select,textarea,.btn,.box{background:white;border:1px solid var(--line);border-radius:8px;min-width:0}
+input,select,textarea{padding:9px 10px;width:100%;font-weight:400}
+textarea{resize:vertical;min-height:70px}
+input[type=number]{appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.btn{padding:0 14px;min-height:38px;font-size:13px;white-space:nowrap}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#236453;color:white}
+.icon{width:32px;height:32px;flex:none;border-radius:7px;color:var(--muted)}
+.row,.between,.actions,header,.heading{display:flex;align-items:center;gap:10px}
+.between,.heading{justify-content:space-between}
+.grow{flex:1;min-width:0}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal 25px/1.2 var(--serif);letter-spacing:-.7px}
+h3{font-size:14px;font-weight:600}
+small,.muted{color:var(--muted);font-size:12px}
+.caps{font-size:10.5px;font-weight:650;letter-spacing:1.35px;text-transform:uppercase;color:var(--muted)}
+#app{display:grid;grid-template-columns:68px 1fr;grid-template-rows:auto auto auto minmax(0,1fr);height:100dvh}
+nav{grid-row:1/-1;display:flex;align-items:center;flex-direction:column;gap:12px;background:#103d33;color:#dce8de;padding:21px 0 18px}
+.logo{width:34px;height:34px;fill:currentColor;stroke:none;color:#faf7e9;margin-bottom:32px}
+nav button{width:42px;height:42px;border-radius:10px;position:relative}
+nav button:hover,nav button.on{background:#ffffff24;color:white}
+nav button:hover:after,nav button:focus-visible:after{content:attr(aria-label);position:absolute;left:110%;background:#193f34;color:white;font-size:12px;padding:6px 10px;white-space:nowrap;z-index:8;border-radius:6px}
+nav svg{width:21px;height:21px}
+header{height:76px;border-bottom:1px solid var(--line);padding:0 var(--pad);background:#fffefa;gap:16px}
+header b{font:600 22px var(--serif);letter-spacing:-.8px;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--deep)}
+.divider{height:24px;border-left:1px solid var(--line)}
+#status{width:auto;background:#f1eee5;border:0;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:600}
+#status.accepted,#status.sent{background:var(--sage);color:var(--deep)}
+#status.declined,.danger{color:#a33c2f}
+#warning{background:#fff0ce;color:#763d15;padding:8px 20px}
+#tabs{display:none}
+main{display:grid;grid-template-columns:24fr 32fr 44fr;min-height:0;grid-row:4}
+section{min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c8cec5 transparent;padding:0 var(--pad) 32px}
+.heading{height:78px;flex:none}
+#catalog{background:#f9f8f3;border-right:1px solid var(--line)}
+#editor{background:#fffefa;border-right:1px solid var(--line)}
+#preview{background:#e7ebe5;display:flex;flex-direction:column;padding:0}
+#preview .heading{padding:0 var(--pad)}
+.search{display:flex;align-items:center;padding-left:11px;color:var(--muted);gap:0}
+.search input{border:none;font-size:13px;padding:10px 8px;background:transparent}
+.filter{position:relative;width:40px;flex:none;height:40px;display:grid;place-items:center}
+.filter select{position:absolute;inset:0;opacity:0;height:100%}
+.filter:focus-within{outline:2px solid #81a28b}
+.filter.active,.add{background:var(--sage);color:var(--green)}
+.category{display:flex;align-items:center;gap:10px;margin:23px 0 11px}
+.category:after{content:"";flex:1;border-top:1px solid var(--line)}
+.card,.item{margin-bottom:10px;padding:14px;box-shadow:0 2px 3px #1d3c2604;border-radius:11px}
+.card:hover{border-color:#b3c4b7}
+.tile,.avatar{width:36px;height:36px;flex:none;background:#e7eee7;border-radius:9px;display:grid;place-items:center;color:var(--green)}
+.tile svg{width:20px;height:20px}
+.t1{background:#f4ecdf;color:#865e31}
+.t2{background:#e7edf1;color:#425c69}
+.card h3,.item strong{font-size:13.5px;letter-spacing:-.2px;overflow-wrap:anywhere;line-height:1.35}
+.card p{font-size:12.5px;color:var(--muted);margin:10px 0;overflow-wrap:anywhere;white-space:pre-line}
+.price{font-size:13px;font-weight:650}
+.more{width:21px;height:28px}
+.add{width:29px;height:29px}
+.add:hover{background:var(--green);color:white}
+.link{font-size:12.5px;color:var(--green);padding:4px;border-radius:5px;gap:5px}
+.link svg{width:15px;height:15px}
+.client{width:100%;padding:14px;text-align:left;justify-content:flex-start;gap:12px;border-radius:11px}
+.client span.grow{display:grid;gap:3px}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{border-radius:50%;height:39px;width:39px;background:#dce9de;font-size:13px}
+.client small{font-weight:400}
+.block{margin-top:23px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.presets button{padding:11px 0;font-size:13px;gap:6px}
+.presets .selected{color:var(--deep);border-color:#427761;background:#e9f1e9}
+.count{display:inline-block;font-size:11px;background:#eeefe9;border-radius:12px;padding:2px 7px;margin-left:4px}
+#items{margin-top:10px}
+.item{padding:11px 14px 14px}
+.item .edit{text-align:left;justify-content:flex-start;gap:7px}
+.edit svg,.trash svg{width:15px;height:15px}
+.edit svg,.trash{color:#77817a}
+.trash:hover{background:#fff0ec;color:#a33c2f}
+.calcrow{display:flex;align-items:center;gap:9px;font-size:13px;margin-top:7px}
+.step{display:flex;align-items:center;height:34px}
+.step input,.step button{width:29px;text-align:center;border:0;padding:0;background:transparent;height:100%}
+.step button:hover{background:var(--sage)}
+.step input{width:32px}
+.step svg{width:13px}
+.rate{width:32%;height:34px;padding:6px 8px}
+.calcrow b{margin-left:auto;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.summary{margin-top:21px;border-top:1px solid var(--line);padding-top:13px;font-size:13px}
+.summary>.between{min-height:39px;flex-wrap:wrap}
+.summary input[type=number],.summary select{width:74px;padding:5px 8px;font-size:13px}
+input[type=checkbox]{width:auto;accent-color:var(--green);margin:0}
+.total{margin:10px 0;background:var(--sage);color:var(--deep);padding:13px;border-radius:8px;font-weight:600}
+.total strong{font:600 21px var(--serif)}
+.dot{width:8px;height:8px;border-radius:50%;background:#418464;box-shadow:0 0 0 4px #d1e2d6;margin-left:4px}
+.zoom{font-size:12px;gap:2px}
+.zoom button{color:var(--ink)}
+.zoom svg{width:16px}
+#stage{overflow:auto;padding:1px 6% 40px;flex:1;scrollbar-width:thin}
+#sheet{container-type:inline-size;background:#fffefb;position:relative;box-shadow:0 4px 17px #20342712,0 1px 3px #20342715;margin:auto;min-height:0}
+#doc{font:2.12cqw/1.5 "Segoe UI",Arial,sans-serif;padding:7.5cqw;min-height:141.4cqw;position:relative;overflow-wrap:anywhere;color:#25342f;display:flex;flex-direction:column}
+.wave{position:absolute;top:0;right:0;width:48%;height:auto;color:#99b1a0;stroke-width:.72}
+.brand{display:flex;align-items:center;font:600 3.6cqw var(--serif);letter-spacing:-.12cqw;color:var(--deep);gap:1.4cqw;width:58%}
+.brand .logo{width:5.6cqw;height:5.6cqw;margin:0;color:inherit}
+#doc .contact{width:53%;margin:2cqw 0 4cqw;color:#53635a;font-size:1.95cqw}
+.pre{white-space:pre-line}
+#doc h1{font-size:8cqw;letter-spacing:-.37cqw;color:var(--deep)}
+#doc .between{gap:2cqw}
+.doctitle{align-items:baseline;border-bottom:1px solid #789387;padding-bottom:2.2cqw}
+.ref{font-weight:600;letter-spacing:.08cqw}
+.parties{margin:4cqw 0;align-items:flex-start}
+.parties>div{width:48%}
+#doc .caps{font-size:1.78cqw;letter-spacing:.27cqw;color:#577462;margin-bottom:.9cqw}
+#doc h3{font:600 2.65cqw var(--serif);margin-bottom:.6cqw}
+.dates .between{margin-bottom:.9cqw}
+.project{font:normal 3.5cqw var(--serif);margin-bottom:2.5cqw}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:2cqw}
+td,th{text-align:right;padding:2.15cqw 1.3cqw;vertical-align:top;border-bottom:1px solid #d9dfd9}
+th{background:var(--deep);color:white;font-weight:500;padding-block:1.65cqw}
+:first-child:is(td,th){text-align:left;width:45%;padding-left:2cqw}
+:nth-child(2):is(td,th){width:10%;text-align:center}
+td:last-child,th:last-child{padding-right:2cqw}
+td .pre{font-size:1.8cqw;color:#58655e;margin-top:.6cqw}
+.sums{margin:2cqw 0 4cqw auto;width:56%;font-size:2.05cqw}
+.sums>div{padding:.7cqw 2cqw}
+.sums .grand{background:#e2ebe2;font-weight:600;color:var(--deep);padding:2cqw;margin-top:1.2cqw;font-size:2.5cqw}
+.terms{font-size:1.94cqw;margin-bottom:2cqw}
+.sign{margin-top:auto;padding-top:7cqw}
+.sign span{border-top:1px solid #8e9c93;width:46%;padding-top:1.1cqw;font-size:1.85cqw}
+#preview.full{position:fixed;inset:0;z-index:5}
+.full .heading{justify-content:center;gap:6vw}
+dialog{border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:15px;width:min(540px,94vw);padding:24px;box-shadow:0 18px 80px #10291b33;max-height:90dvh}
+dialog::backdrop{background:#102e2666}
+dialog form{display:grid;gap:16px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label,.field{display:grid;gap:5px;font-size:13px;font-weight:600}
+.wide{grid-column:1/-1}
+dialog .actions{justify-content:flex-end;flex-wrap:wrap}
+.record{padding:12px;margin:9px 0;overflow-wrap:anywhere}
+.empty{padding:24px 12px;text-align:center;color:var(--muted);border:1px dashed #cdd4ca;border-radius:9px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:white;background:var(--deep);border-radius:9px;padding:12px 20px;z-index:10;max-width:95vw;width:max-content}
+[hidden],#error:empty{display:none!important}
+@media(max-width:1250px){
+:root{--pad:14px}
+main{grid-template-columns:25fr 34fr 41fr}
+#app{grid-template-columns:56px 1fr}
+.card,.item{padding:11px}
+.card .row{gap:7px}
+h2{font-size:22px}
+#stage{padding-inline:4%}
+.calcrow{gap:6px}
+}
+@media(max-width:1050px){
+#tabs{display:flex;justify-content:center;gap:12px;border-bottom:1px solid var(--line)}
+#tabs button{padding:12px;border-bottom:3px solid transparent}
+#tabs .on{color:var(--green);border-color:var(--green)}
+main{display:block}
+main>section{height:100%;padding-inline:max(16px,calc((100% - 640px)/2))}
+main>section:not(.current):not(.full){display:none!important}
+header{gap:8px}
+header b{font-size:19px}
+header .divider,header .context{display:none}
+.heading{height:64px}
+}
+@media(max-width:740px){
+#app{grid-template-columns:1fr;grid-template-rows:auto auto auto minmax(0,1fr) auto}
+nav{grid-row:5;flex-direction:row;justify-content:space-evenly;padding:5px}
+nav .logo,nav .grow,nav button:after{display:none}
+header{height:60px}
+header b{font-size:17px;max-width:31vw;white-space:normal;line-height:1}
+header .btn{padding:0;width:36px;min-height:35px}
+header .btn span{display:none}
+#status{font-size:11px;padding:4px}
+#tabs{gap:6px}
+.fields{grid-template-columns:minmax(0,1fr)}
+dialog{padding:16px}
+.zoom{gap:0}
+.heading h2{font-size:21px}
+.calcrow{flex-wrap:wrap}
+}
+nav .icon{color:#ccded3;width:42px;height:42px}
+.edit strong{font-weight:600}
+.category,.price,.summary,.presets button,.terms,.card,.item,.record,.between{overflow-wrap:anywhere}
+.calcrow{flex-wrap:wrap}
+.rate{width:clamp(70px,27%,107px)}
+.step input{width:34px}
+.step button{width:26px}
+.step button{color:#455e51}
+.card p,small,.muted{color:#55615b}
+@media(min-width:1051px) and (max-width:1360px){
+:root{--pad:16px}
+.heading h2{font-size:22px}
+#catalog .heading button{padding:0 10px}
+.calcrow{gap:6px}
+.card,.item{padding:11px}
+}
+@media(min-width:1051px) and (max-width:1160px),(max-width:370px){
+#catalog .heading button{font-size:0;gap:0;padding:0;width:36px}
+.step button{width:21px}
+.calcrow{gap:4px}
+.calcrow b{font-size:12px}
+}
+@media(max-width:370px){
+header{padding:0 7px;gap:4px}
+header b{font-size:15px;max-width:26vw}
+header .btn{width:32px}
+#status{width:72px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+html,body,#app,main,#preview,#stage,#sheet,#doc{display:block!important;position:static!important;width:auto!important;overflow:visible!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:white!important;box-shadow:none!important;max-width:none!important}
+nav,header,#warning,#tabs,#catalog,#editor,.heading,dialog,#toast{display:none!important}
+#doc{position:relative!important;font-size:10pt;line-height:1.35}
+#doc .contact{margin:1.3cqw 0 2cqw}
+#doc .parties{margin:2.7cqw 0}
+#doc .project{margin-bottom:1.7cqw}
+#doc td{padding-block:1.55cqw}
+#doc .sums{margin-block:1.4cqw 2.4cqw}
+#doc .sums>div{padding-block:.55cqw}
+#doc .sums .grand{padding-block:1.5cqw}
+#doc .terms{margin-bottom:1.3cqw}
+#doc .sign{padding-top:5cqw}
+#doc .contact,td .pre,.terms,.sign span{font-size:9pt}
+table,.sums{font-size:10pt}
+thead{display:table-header-group}
+tr,.sums,.sign,.parties,.terms,.doctitle{break-inside:avoid}
+.project,.brand{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<nav aria-label="Workspace"></nav>
+<header></header>
+<div id="warning" role="alert" hidden></div>
+<div id="tabs"></div>
+<main>
+<section id="catalog" aria-label="Service catalog">
+<div class="heading"><h2>Service catalog</h2><button class="btn" data-a="service" aria-label="Create service">New</button></div>
+<div class="row"><div class="box search grow"><input type="search" id="search" placeholder="Search services…" aria-label="Search services"></div><div class="box filter"><select id="filter" aria-label="Filter by category"></select></div></div>
+<div id="cards"></div></section>
+<section id="editor" class="current" aria-label="Quote editor"></section>
+<section id="preview" aria-label="Quotation preview"><div class="heading"></div><div id="stage"><div id="sheet"><article id="doc"></article></div></div></section>
+</main>
+</div>
+<dialog aria-labelledby="modalTitle"><form id="form"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" accept=".json,application/json" id="file" hidden>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), el=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+plus:'M12 5v14M5 12h14',minus:'M5 12h14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+filter:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z',
+edit:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4',
+trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+more:'M5 12h.2M12 12h.2M19 12h.2',
+quote:'M14 21H5V3h10l4 4v3M14 3v5h5M8 11h5m-5 4h2m3 3 7-7 2 2-7 7-3 1z',
+history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',
+layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+backup:'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+settings:'M10 2h4l.7 2.5 2 .9 2.4-1.1 2.2 3.5-1.9 2 .1 3.7 2 2.2-2.3 3.6-2.7-.9-1.9 1L14 22h-4l-.8-2.6-2-1-2.4.9-2.3-3.6 1.9-2-.1-3.7-1.8-2.2 2.3-3.5 2.3 1.1 2.2-.9zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+save:'M4 3h13l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8',
+print:'M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h2',
+expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+close:'M5 5l14 14M19 5 5 19',copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+web:'M2 4h20v16H2zM2 9h20M5 6.5h.1m3 0h.1M6 13h5m-5 3h9',
+code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+pen:'M3 21l4-13 8-5 6 6-5 8zM3 21l7-7M11 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M12 5l7 7',
+book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+chart:'M3 18l6-7 4 4 8-10M14 5h7v7',
+tool:'M20 3l-5 5 2 2 5-5q2 9-8 9L6 22l-4-4 8-8Q10 1 20 3z',
+basic:'M12 3l9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9',
+premium:'M3 9l5-6h8l5 6-9 12zM3 9h18M8 9l4 12 4-12-4-6z',
+arrow:'M9 5l7 7-7 7',notes:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4'
+};
+const logo='<svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path d="M2 31V5h5l19 26h-7L7 14v17zm32-26v26h-5L10 5h7l12 17V5z"/></svg>';
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path '+(k==='more'?'style="stroke-width:3" ':'')+'d="'+paths[k]+'"/></svg>';
+const btn=(a,k,label,cls='icon',id='')=>`<button type="button" data-a="${a}" data-id="${id}" class="${cls}" aria-label="${esc(label)}" title="${esc(label)}">${k?icon(k):''}${cls.includes('icon')?'':'<span>'+esc(label)+'</span>'}</button>`;
+const statuses=['Draft','Sent','Accepted','Declined'], packages=['Basic','Standard','Premium'], cats=['Web Design','Branding','Digital Services'];
+const uid=()=>crypto.randomUUID(), ref=n=>'QT-'+String(n).padStart(4,'0');
+const date=(days=0)=>{let d=new Date();d.setDate(d.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const displayDate=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const money=n=>'USD '+Math.floor(n/100).toLocaleString('en-US')+'.'+String(n%100).padStart(2,'0');
+const decimal=n=>(n/100).toFixed(2);
+const MAX=999999999, MAXQ=9999, MAXSUB=Math.floor(Number.MAX_SAFE_INTEGER/2);
+function minor(s){
+ if(!/^\d+(\.\d{1,2})?$/.test(s))return NaN;
+ let [whole,f='']=s.split('.');
+ return Number(whole)*100+Number(f.padEnd(2,'0'));
+}
+const percent=(amount,bps)=>Number((BigInt(amount)*BigInt(bps)+5000n)/10000n);
+function totals(q){
+ const sub=q.items.reduce((n,i)=>n+i.price*i.qty,0);
+ const discount=q.mode==='%'?percent(sub,q.discount):q.discount;
+ const taxable=sub-discount,tax=q.taxOn?percent(taxable,q.tax):0;
+ return {sub,discount,taxable,tax,total:taxable+tax};
+}
+function line(s){return {name:s.name,description:s.description,unit:s.unit,price:s.price,qty:1}}
+function blank(n,business){
+ return {n,business:{...business},client:'',company:'',email:'',address:'',title:'',issue:date(),expiry:date(30),status:'Draft',items:[],preset:'',mode:'%',discount:0,taxOn:false,tax:8*100,notes:'',terms:'50% deposit to begin, with the balance due on delivery.',conditions:'Additional work outside this scope requires written approval.'}
+}
+function starter(){
+ const catalog=[
+ ['Landing Page Design','A focused, responsive single-page design.','page',350,'web'],
+ ['Business Website Development','A custom website built for your business.','project',1200,'code'],
+ ['Visual Identity Design','Logo, color palette and typography.','project',450,'pen'],
+ ['Brand Guidelines','A practical guide to using your brand.','document',250,'book'],
+ ['SEO Setup','On-page optimization and search setup.','website',180,'chart'],
+ ['Website Maintenance','Monthly updates, backups and support.','month',90,'tool']
+ ].map(([name,description,unit,p,k],i)=>({id:uid(),name,description,unit,price:p*100,k,category:cats[Math.floor(i/2)]}));
+ const presets=[[0,4],[1,2,4],[1,2,3,4,5]].map(ids=>ids.map(i=>catalog[i].id));
+ const business={name:'Northline Studio',email:'hello@northline.example',address:'24 Alder Street, Portland, OR 97205',contact:'+1 (503) 555-0148'};
+ const q=Object.assign(blank(1,business),{client:'Olivia Bennett',company:'Willow & Co.',address:'82 Grove Lane, Seattle, WA 98101',email:'olivia@willow.example',title:'Website & Brand Identity',items:presets[1].map(id=>line(catalog.find(s=>s.id===id))),preset:'Standard',notes:'Thank you for considering Northline Studio. We look forward to working with you.'});
+ return {version:1,next:2,business,catalog,presets,q,history:[]};
+}
+// Validate the complete backup before replacing any data.
+function check(ok,msg='Invalid backup structure.'){if(!ok)throw Error(msg)}
+function validState(s){
+ const str=(o,keys)=>keys.split(' ').forEach(k=>check(typeof o[k]==='string'&&o[k].length<=5000,'Missing or invalid '+k+'.'));
+ const num=(n,max=MAX)=>check(Number.isSafeInteger(n)&&n>=0&&n<=max,'Invalid numeric value.');
+ const biz=b=>{str(b,'name email address contact');check(b.name.trim())};
+ const item=i=>{str(i,'name description unit');check(i.name.trim()&&i.unit.trim());num(i.price)};
+ check(s.version===1,'Unsupported backup version.');
+ biz(s.business);num(s.next);check(s.next>0&&Array.isArray(s.catalog)&&Array.isArray(s.history));
+ const ids=new Set();
+ for(let c of s.catalog){
+ item(c);str(c,'category id k');check(c.category.trim()&&/^[a-zA-Z0-9-]{1,64}$/.test(c.id)&&!ids.has(c.id)&&Object.hasOwn(paths,c.k));ids.add(c.id);
+ }
+ check(Array.isArray(s.presets)&&s.presets.length===3);
+ for(let p of s.presets)check(Array.isArray(p)&&p.every(id=>ids.has(id))&&new Set(p).size===p.length);
+ const seen=new Set();
+ for(let q of [...s.history,s.q]){
+ num(q.n);check(q.n>0&&q.n<s.next);if(q!==s.q){check(!seen.has(q.n));seen.add(q.n)}
+ biz(q.business);str(q,'client company email address title notes terms conditions issue expiry');
+ for(let d of [q.issue,q.expiry])check(/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d+'T00:00Z').toISOString().slice(0,10)===d,'Invalid date.');
+ check(q.issue<=q.expiry&&statuses.includes(q.status)&&['',...packages].includes(q.preset));
+ check(Array.isArray(q.items)&&['%','USD'].includes(q.mode)&&typeof q.taxOn==='boolean');
+ for(let i of q.items){item(i);num(i.qty,MAXQ);check(i.qty>0,'Quantity must be positive.')}
+ num(q.tax,10000);num(q.discount,q.mode==='%'?10000:Number.MAX_SAFE_INTEGER);
+ const t=totals(q);check(t.taxable>=0&&Number.isSafeInteger(t.sub)&&t.sub<=MAXSUB,'Check the discount and quotation size.');
+ }
+ return true;
+}
+const KEY='northline.workspace.v1';
+let memory=false,db;
+function warn(msg){memory=true;el('warning').hidden=false;el('warning').textContent=msg+' Changes are in memory only. Export a JSON backup before closing.'}
+function persist(){if(!memory)try{localStorage.setItem(KEY,JSON.stringify(db))}catch{warn('Local storage unavailable or full.')}}
+try{
+ const raw=localStorage.getItem(KEY);db=raw?JSON.parse(raw):starter();validState(db);
+}catch{db=starter();warn('Unable to read local data. Existing storage has been left untouched.')}
+let q=db.q, timer;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function toast(msg){clearTimeout(timer);el('toast').hidden=false;el('toast').textContent=msg;timer=setTimeout(()=>el('toast').hidden=true,3400)}
+function dirty(){return JSON.stringify(q)!==JSON.stringify(db.history.find(h=>h.n===q.n))&&(q.items.length||q.company||q.client||q.title||q.notes||JSON.stringify(q)!==JSON.stringify(blank(q.n,db.business)))}
+window.addEventListener('beforeunload',e=>{if(memory||$('dialog').open&&$('#form').dataset.changed){e.preventDefault();e.returnValue=''}});
+function renderShell(){
+ $('nav').innerHTML=logo+btn('builder','quote','Quote builder','on icon')+btn('history','history','Quotation history')+btn('packages','layers','Edit packages')+'<div class="grow"></div>'+btn('backup','backup','Backup and restore')+btn('business','settings','Business settings');
+ $('header').innerHTML=`<b>${esc(q.business.name)}</b><span class="divider"></span><strong class="context">Quote builder</strong><select aria-label="Quotation status" id="status" class="${q.status.toLowerCase()}">${statuses.map(x=>'<option '+(x===q.status?'selected':'')+'>'+x+'</option>').join('')}</select><span class="grow"></span>${btn('new','plus','New quote','btn')}${btn('save','save','Save quote','btn')}${btn('print','print','Print / Save PDF','btn primary')}`;
+ el('tabs').innerHTML=['catalog','editor','preview'].map((id,i)=>btn('tab','',['Catalog','Editor','Preview'][i],el(id).classList.contains('current')?'on':'',id)).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
+}
+function switchTab(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('current',s.id===id));
+ renderShell();
+}
+function filters(){
+ const f=el('filter'),old=f.value;
+ const categories=[...new Set([...cats,...db.catalog.map(s=>s.category)])];
+ f.innerHTML='<option value="">All categories</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join('');
+ f.value=categories.includes(old)?old:'';
+ renderCatalog();
+}
+function renderCatalog(){
+ const filter=el('filter').value,term=el('search').value.toLowerCase().trim();
+ el('filter').parentElement.classList.toggle('active',!!filter);
+ const services=db.catalog.filter(s=>(!filter||s.category===filter)&&[s.name,s.category,s.description,s.unit].join(' ').toLowerCase().includes(term));
+ el('cards').innerHTML=[...new Set(services.map(s=>s.category))].map(c=>`<div class="category caps">${esc(c)}</div>`+services.filter(s=>s.category===c).map(s=>`
+ <div class="box card"><div class="row"><span class="tile t${cats.indexOf(c)}">${icon(s.k)}</span><h3 class="grow">${esc(s.name)}</h3>${btn('service','more','Manage '+s.name,'icon more',s.id)}</div>
+ <p>${esc(s.description)}</p><div class="between"><div class="grow price">${money(s.price)} <small style="font-weight:400">/ ${esc(s.unit)}</small></div>${btn('add','plus','Add '+s.name,'icon add',s.id)}</div></div>`).join('')).join('')||'<div class="empty block">No services found. Try a different filter or add a service.</div>';
+}
+el('search').oninput=renderCatalog;el('filter').onchange=renderCatalog;
+$('.search').insertAdjacentHTML('afterbegin',icon('search'));$('.filter').insertAdjacentHTML('afterbegin',icon('filter'));$('#catalog .heading button').insertAdjacentHTML('afterbegin',icon('plus'));
+function renderEditor(){
+ const label=q.company||q.client||'Add client details';
+ el('editor').innerHTML=`<div class="heading"><h2>Quote editor</h2><span class="muted">${ref(q.n)}</span></div>
+ <button class="client box" data-a="client" aria-label="Edit client and project"><span class="avatar">${q.company||q.client?esc(label.split(/\s+/).filter(v=>v!=='&').slice(0,2).map(v=>v[0]).join('').toUpperCase()):icon('plus')}</span><span class="grow"><span class="ellipsis">${esc(label)}</span><small class="ellipsis">${esc([q.client&&q.company?q.client:'',q.title].filter(Boolean).join(' · ')||'Client, project and dates')}</small></span>${icon('edit')}</button>
+ <div class="between block"><h3>Packages</h3>${btn('packages','edit','Edit packages','link')}</div>
+ <div class="presets">${packages.map((p,i)=>btn('preset',['basic','layers','premium'][i],p,'box '+(q.preset===p?'selected':''),i)).join('')}</div>
+ <div class="between block"><h3>Line items <span class="count">${q.items.length}</span></h3>${btn('custom','plus','Custom item','link')}</div>
+ <div id="items">${q.items.map((l,i)=>`<div class="box item"><div class="between">
+ <button class="edit" data-a="line" data-id="${i}" title="Edit name, description and unit"><strong>${esc(l.name)}</strong>${icon('edit')}</button>${btn('remove','trash','Remove '+l.name,'icon trash',i)}</div>
+ <div class="calcrow"><div class="box step">${btn('minus','minus','Decrease quantity','icon',i)}<input type="number" aria-label="Quantity for ${esc(l.name)}" data-key="qty" data-i="${i}" min="1" max="${MAXQ}" value="${l.qty}">${btn('plus','plus','Increase quantity','icon',i)}</div><span class="muted">×</span>
+ <input class="rate" type="number" aria-label="Unit price in USD per ${esc(l.unit)}" title="USD per ${esc(l.unit)}" data-key="price" data-i="${i}" min="0" step="0.01" value="${decimal(l.price)}"><b id="amount${i}"></b></div></div>`).join('')||'<div class="empty">Choose a package, add a catalog service or create a custom item.</div>'}</div>
+ <div class="summary">
+ <div class="between"><span>Subtotal</span><b id="sub"></b></div>
+ <div class="between"><span>Discount</span><div class="row"><select aria-label="Discount type" id="mode"><option>%</option><option ${q.mode==='USD'?'selected':''}>USD</option></select><input type="number" aria-label="Discount" data-key="discount" min="0" step=".01" value="${q.discount/100}"></div><span id="discount"></span></div>
+ <div class="between"><span>Taxable amount</span><span id="taxable"></span></div>
+ <div class="between"><label class="row"><input type="checkbox" id="taxOn" ${q.taxOn?'checked':''}>Tax</label><label class="row"><input type="number" min="0" max="100" step=".01" aria-label="Tax percentage" data-key="tax" value="${q.tax/100}" ${q.taxOn?'':'disabled'}>%</label><span id="tax"></span></div>
+ <div class="between total">Total<strong id="total"></strong></div></div>
+ ${btn('terms','notes','Notes, payment terms & conditions','link')}`;
+ refresh();
+}
+function refresh(){
+ const t=totals(q);
+ for(let k in t)el(k).textContent=(k==='discount'&&t.discount?'− ':'')+money(t[k]);
+ q.items.forEach((l,i)=>el('amount'+i).textContent=money(l.qty*l.price));
+ preview(q);persist();
+}
+function preview(v){
+ const t=totals(v),b=v.business;
+ const lines=a=>a.filter(Boolean).map(esc).join('<br>');
+ const pair=(x,y)=>`<div class="between"><span>${x}</span><span>${y}</span></div>`;
+ el('doc').innerHTML=`<svg class="wave" viewBox="0 0 300 185" aria-hidden="true">${Array.from({length:30},(_,i)=>'<path d="M'+(11+i*5)+' -8 C '+(80+i*3)+' '+(190-i*3)+' '+(199+i*2)+' '+(-60+i*5)+' 310 '+(114+i*2.3)+'"/>').join('')}</svg>
+ <div class="brand">${logo}${esc(b.name)}</div>
+ <div class="pre contact">${lines([b.address,b.email,b.contact])}</div>
+ <div class="between doctitle"><h1>Quotation</h1><span class="ref">${ref(v.n)}</span></div>
+ <div class="parties between"><div><div class="caps">Prepared for</div><h3>${esc(v.company||v.client||'Client name')}</h3><div class="pre">${lines([v.company?v.client:'',v.email,v.address])}</div></div>
+ <div class="dates">${pair('Issue date',displayDate(v.issue))}${pair('Valid until',displayDate(v.expiry))}</div></div>
+ ${v.title?'<div class="project">'+esc(v.title)+'</div>':''}
+ <table><thead><tr><th>Service</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>
+ ${v.items.map(l=>`<tr><td><b>${esc(l.name)}</b><div class="pre">${esc(l.description)}</div></td><td>${l.qty}</td><td>${money(l.price)}<div class="pre">/ ${esc(l.unit)}</div></td><td><b>${money(l.price*l.qty)}</b></td></tr>`).join('')||'<tr><td colspan="4">No services added</td></tr>'}
+ </tbody></table>
+ <div class="sums">${pair('Subtotal',money(t.sub))}${pair('Discount'+(v.mode==='%'?' ('+v.discount/100+'%)':''),(t.discount?'− ':'')+money(t.discount))}${v.taxOn?pair('Taxable amount',money(t.taxable))+pair('Tax ('+v.tax/100+'%)',money(t.tax)):''}<div class="grand between"><span>Total</span><span>${money(t.total)}</span></div></div>
+ ${[['Notes',v.notes],['Payment terms',v.terms],['Conditions',v.conditions]].map(([k,x])=>x?'<div class="terms"><div class="caps">'+k+'</div><div class="pre">'+esc(x)+'</div></div>':'').join('')}
+ <div class="sign between"><span>Acceptance signature</span><span>Date</span></div>`;
+}
+let zoom=100;
+function zoomView(){
+ const full=el('preview').classList.contains('full');
+ $('#preview .heading').innerHTML=`<div class="row"><h2>Live preview</h2><span class="dot"></span></div><div class="row zoom">${btn('out','minus','Zoom out')}${btn('reset','',zoom+'%','link')}${btn('in','plus','Zoom in')}<span class="divider"></span>${btn('expand',full?'close':'expand',full?'Close full preview':'Expand preview')}</div>`;
+ el('sheet').style.width=zoom+'%';el('sheet').style.maxWidth=zoom*8.4+'px';
+}
+function render(){renderShell();filters();renderEditor();zoomView()}
+function adjust(){
+ if(q.mode==='USD'&&q.discount>totals(q).sub){q.discount=totals(q).sub;toast('Fixed discount reduced to match the subtotal.')}
+}
+function updateItems(){q.preset='';adjust();renderEditor()}
+el('editor').oninput=e=>{
+ const f=e.target,k=f.dataset.key;if(!k)return;
+ const obj=f.dataset.i===undefined?q:q.items[f.dataset.i];
+ const x=k==='qty'?Number(f.value):minor(f.value);
+ let max=k==='qty'?MAXQ:k==='discount'&&q.mode==='USD'?totals(q).sub:k==='price'?MAX:10000;
+ let msg=k==='qty'?'Enter a whole quantity from 1 to 9,999.':k==='price'?'Enter 0 to 9,999,999.99 with up to two decimal places.':k==='discount'&&q.mode==='USD'?'Use up to two decimals and stay within the subtotal.':'Enter 0 to 100 with up to two decimals.';
+ if(!f.value||!Number.isInteger(x)||x<(k==='qty'?1:0)||x>max){f.setCustomValidity(msg);f.reportValidity();return}
+ const old=obj[k];obj[k]=x;
+ if(totals(q).sub>MAXSUB){obj[k]=old;f.setCustomValidity('Quotation too large.');f.reportValidity();return}
+ f.setCustomValidity('');
+ if(k==='price'||k==='qty'){
+ q.preset='';$('.presets .selected')?.classList.remove('selected');
+ if(totals(q).taxable<0){obj[k]=old;f.setCustomValidity('Reduce the fixed discount first.');f.reportValidity();return}
+ }
+ refresh();
+};
+el('editor').addEventListener('focusout',e=>{
+ let f=e.target,k=f.dataset.key;if(!k)return;
+ let val=(f.dataset.i===undefined?q:q.items[f.dataset.i])[k];
+ if(f.validationMessage)toast(f.validationMessage);
+ f.setCustomValidity('');f.value=k==='qty'?val:k==='price'?decimal(val):val/100;
+});
+el('editor').onchange=e=>{
+ if(e.target.id==='taxOn'){q.taxOn=e.target.checked;renderEditor()}
+ if(e.target.id==='mode'){q.mode=e.target.value;q.discount=0;renderEditor()}
+};
+$('header').onchange=e=>{q.status=e.target.value;e.target.className=q.status.toLowerCase();persist()};
+const dialog=$('dialog'),form=el('form');
+function closeModal(){dialog.close();preview(q)}
+function modal(title,html,submit,label='Save changes',extra=''){
+ form.innerHTML=`<div class="between"><h2 id="modalTitle">${esc(title)}</h2>${btn('cancel','close','Close')}</div>${html}<p id="error" role="alert" class="danger"></p><div class="actions">${extra}${btn('cancel','',submit?'Cancel':'Close','btn')}${submit?'<button class="btn primary">'+label+'</button>':''}</div>`;
+ form.dataset.changed='';
+ form.onsubmit=e=>{e.preventDefault();if(!submit)return;try{submit(Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()])))}catch(err){el('error').textContent=err.message}};
+ form.oninput=e=>{if(submit)form.dataset.changed='1'};
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
+dialog.oncancel=e=>{e.preventDefault();cancelModal()};
+function cancelModal(){if(!form.dataset.changed||confirm('Discard unsaved form changes?'))closeModal()}
+function fields(obj,spec){
+ return '<div class="fields">'+spec.map(([key,label,type='text',wide=false,required=false])=>{
+ const val=esc(obj[key]??''),attrs='name="'+key+'" '+(required?'required ':'');
+ return `<label class="${wide?'wide':''}">${label}${type==='area'?'<textarea maxlength="5000" '+attrs+'>'+val+'</textarea>':'<input '+attrs+'type="'+type+'" value="'+val+'" maxlength="200" '+(key==='category'?'list="categories"':'')+'>'}</label>`
+ }).join('')+'</div>';
+}
+function details(kind){
+ const business=kind==='business',client=kind==='client';
+ const spec=business?[['name','Business name','text',true,true],['email','Email','email'],['contact','Phone or contact'],['address','Address','area',true]]:
+ client?[['client','Client name'],['company','Company'],['email','Email','email',true],['address','Address','area',true],['title','Project title','text',true],['issue','Issue date','date',false,true],['expiry','Expiration date','date',false,true]]:
+ [['notes','Notes','area',true],['terms','Payment terms','area',true],['conditions','Quotation conditions','area',true]];
+ const merged=d=>business?{...q,business:d}:{...q,...d};
+ modal(business?'Business settings':client?'Client & project · '+ref(q.n):'Notes & terms',fields(business?q.business:q,spec)+(business?'<small>Applies to this quotation and future new quotes.</small>':''),d=>{
+ check(!business||d.name,'Enter a business name.');
+ check(!client||d.issue<=d.expiry,'Expiration must be on or after the issue date.');
+ if(business)db.business={...d};
+ db.q=q=merged(d);closeModal();renderShell();renderEditor();
+ });
+ form.oninput=()=>{form.dataset.changed='1';const d=Object.fromEntries(new FormData(form));if(!client||d.issue&&d.expiry)preview(merged(d))};
+}
+const serviceBy=id=>db.catalog.find(s=>s.id===id);
+function editItem(kind,id){
+ const catalog=kind==='service',old=catalog?serviceBy(id):kind==='line'?q.items[id]:null;
+ const item=old?{...old,price:decimal(old.price)}:{category:el('filter').value||cats[0],unit:'project',price:'0.00'};
+ const spec=[['name','Service name','text',true,true],['description','Description','area',true],['unit','Billing unit','text',false,true],['price','Unit price (USD)','text',false,true]];
+ if(catalog)spec.push(['category','Category','text',true,true]);
+ modal(catalog?(old?'Edit service':'New service'):old?'Edit line item':'Custom item',fields(item,spec)+'<datalist id="categories">'+[...el('filter').options].slice(1).map(o=>'<option>'+esc(o.value)+'</option>').join('')+'</datalist>',d=>{
+ check(d.name&&d.unit&&(!catalog||d.category),'Complete all required fields.');
+ d.price=minor(d.price);check(d.price>=0&&d.price<=MAX,'Enter a price from 0 to 9,999,999.99 with up to two decimals.');
+ if(!catalog)check(totals(q).sub+(d.price-(old?.price||0))*(old?.qty||1)<=MAXSUB,'Quotation too large.');
+ if(old)Object.assign(old,d);
+ else if(catalog)db.catalog.push({...d,id:uid(),k:'layers'});
+ else q.items.push({...d,qty:1});
+ closeModal();
+ if(catalog){el('search').value='';el('filter').value='';filters();persist();toast('Service saved. Existing quotes are unchanged.')}
+ else updateItems();
+ },old?'Save changes':catalog?'Create service':'Add item',catalog&&old?btn('deleteService','trash','Delete service','icon danger',id)+btn('copyService','copy','Duplicate','btn',id):'');
+ if(!catalog)form.oninput=()=>{
+ form.dataset.changed='1';
+ const data=Object.fromEntries(new FormData(form));
+ data.price=minor(data.price);
+ if(!(data.price>=0&&data.price<=MAX))return;
+ const draft=clone(q);
+ if(old)Object.assign(draft.items[id],data);
+ else draft.items.push({...data,qty:1});
+ const t=totals(draft);
+ if(t.sub<=MAXSUB&&t.taxable>=0)preview(draft);
+ };
+}
+function editPackages(index=1){
+ let sets=clone(db.presets);
+ modal('Edit packages','<p class="muted">Choose the services in each package. Applying a package uses current catalog prices.</p><div class="presets" id="choices"></div><div id="options"></div>',()=>{
+ db.presets=sets;persist();closeModal();toast('Packages saved. Current items are unchanged.');
+ });
+ function show(i){
+ el('choices').innerHTML=packages.map((p,j)=>'<button type="button" class="box '+(i===j?'selected':'')+'">'+p+'</button>').join('');
+ [...el('choices').children].forEach((button,j)=>button.onclick=()=>show(j));
+ el('options').innerHTML=db.catalog.map(s=>`<label class="record box row"><input type="checkbox" value="${s.id}" ${sets[i].includes(s.id)?'checked':''}><span class="grow">${esc(s.name)}</span><small>${money(s.price)}</small></label>`).join('')||'Create a service first.';
+ el('options').onchange=()=>sets[i]=[...el('options').querySelectorAll(':checked')].map(c=>c.value);
+ }
+ show(index);
+}
+function save(){
+ db.history=[clone(q),...db.history.filter(h=>h.n!==q.n)];persist();
+ toast(ref(q.n)+(memory?' saved in memory.':' saved to history.'));
+}
+function replaceQuote(next){
+ if(dirty()&&!confirm('Replace the current workspace? Unsaved edits will be lost. Choose Cancel to save the current quote first.'))return;
+ if(!next)next=blank(db.next++,db.business);
+ db.q=q=clone(next);closeModal();render();switchTab('editor');el('editor').scrollTop=el('stage').scrollTop=0;
+}
+function historyView(term=''){
+ modal('Quotation history','<input id="find" aria-label="Search history" placeholder="Search quotes, clients or status…" type="search"><div id="records"></div>');
+ el('find').value=term;
+ function list(){
+ let t=el('find').value.toLowerCase().trim();
+ el('records').innerHTML=db.history.filter(h=>[ref(h.n),h.title,h.company,h.client,h.email,h.status].join(' ').toLowerCase().includes(t)).map(h=>`
+ <div class="box record"><div class="between"><b>${ref(h.n)} · ${esc(h.company||h.client||'Untitled')}</b><small>${h.status}</small></div>
+ <div>${esc(h.title)}</div><small>${displayDate(h.issue)} · ${money(totals(h).total)}</small>
+ <div class="actions">${btn('deleteQuote','trash','Delete quotation','icon danger',h.n)}${btn('copyQuote','copy','Duplicate','btn',h.n)}${btn('open','','Open','btn primary',h.n)}</div></div>`).join('')||'<div class="empty">'+(db.history.length?'No matching quotations.':'Use Save quote to keep your first quotation here.')+'</div>';
+ }
+ el('find').oninput=list;list();
+}
+function backup(){
+ modal('Backup & restore','<p>Export your catalog, packages, business details, workspace and saved quotations as one JSON file.</p><div class="row">'+btn('export','backup','Export JSON','btn primary')+btn('import','history','Restore JSON','btn')+'</div><small>Restoring replaces all current data. Store backups privately.</small>');
+}
+el('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+ const data=JSON.parse(await file.text());validState(data);
+ if(!dialog.open||!$('#form [data-a=import]'))return;
+ if(!confirm('Replace all local data with '+data.catalog.length+' services and '+data.history.length+' saved quotes from this backup?'))return;
+ db=data;q=db.q;memory=false;el('warning').hidden=true;el('filter').value=el('search').value='';closeModal();render();toast('Backup restored.');
+ }catch(err){if(el('error'))el('error').textContent='Restore failed. '+(err instanceof SyntaxError?'Choose a valid JSON file.':err.message)+' No data changed.'}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const {a,id}=b.dataset,s=serviceBy(id),h=db.history.find(x=>x.n===Number(id));
+ switch(a){
+ case 'tab':switchTab(id);break;
+ case 'builder':switchTab('editor');break;
+ case 'cancel':cancelModal();break;
+ case 'new':replaceQuote();break;
+ case 'save':save();break;
+ case 'history':historyView();break;
+ case 'open':replaceQuote(h);break;
+ case 'copyQuote':{
+ let copy=clone(h);copy.n=db.next++;copy.status='Draft';db.history.unshift(copy);persist();historyView();break}
+ case 'deleteQuote':
+ if(confirm('Delete '+ref(h.n)+' from history?'+(h.n===q.n?' The workspace will remain as an unsaved copy.':''))){
+ db.history=db.history.filter(x=>x!==h);if(q.n===h.n){q.n=db.next++;q.status='Draft';renderShell();renderEditor()}
+ persist();historyView(el('find').value)}break;
+ case 'client':case 'business':case 'terms':details(a);break;
+ case 'service':case 'custom':case 'line':editItem(a,id);break;
+ case 'copyService':{
+ const copy={...s,id:uid(),name:s.name+' (copy)'};db.catalog.splice(db.catalog.indexOf(s)+1,0,copy);persist();filters();editItem('service',copy.id);break}
+ case 'deleteService':
+ if(confirm('Delete this service from the catalog and all packages? Quotation items will stay unchanged.')){
+ db.catalog=db.catalog.filter(c=>c!==s);db.presets=db.presets.map(p=>p.filter(v=>v!==id));closeModal();filters();persist()}
+ break;
+ case 'add':
+ if(totals(q).sub+s.price>MAXSUB){toast('Quotation too large.');break}
+ q.items.push(line(s));updateItems();toast(s.name+' added to quote.');break;
+ case 'packages':editPackages();break;
+ case 'preset':{
+ const lines=db.presets[id].map(v=>line(serviceBy(v)));
+ if(!lines.length){editPackages(+id);break}
+ if(q.items.length&&!confirm('Replace all line items with the '+packages[id]+' package?'))break;
+ q.items=lines;q.preset=packages[id];adjust();renderEditor();break}
+ case 'remove':if(confirm('Remove this line item?')){q.items.splice(id,1);updateItems()}break;
+ case 'plus':case 'minus':{
+ const next=q.items[id].qty+(a==='plus'?1:-1);
+ if(next<1||next>MAXQ){toast('Quantity must be between 1 and 9,999.');break}
+ if(a==='plus'&&totals(q).sub+q.items[id].price>MAXSUB){toast('Quotation too large.');break}
+ q.items[id].qty=next;updateItems();document.querySelector('[data-a="'+a+'"][data-id="'+id+'"]').focus({preventScroll:true});break}
+ case 'backup':backup();break;
+ case 'export':{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));link.download='Northline-'+date()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);break}
+ case 'import':el('file').click();break;
+ case 'print':window.print();break;
+ case 'expand':el('preview').classList.toggle('full');zoomView();$('[data-a=expand]').focus();break;
+ case 'out':case 'in':case 'reset':zoom=a==='reset'?100:Math.max(60,Math.min(220,zoom+(a==='in'?10:-10)));zoomView();$('[data-a='+a+']').focus();break;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('.full')&&!dialog.open)$('[data-a=expand]').click();
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!dialog.open){e.preventDefault();save()}
+});
+render();
+</script>
+</body>
+</html>
